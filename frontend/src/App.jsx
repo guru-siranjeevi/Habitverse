@@ -1,5 +1,6 @@
 import React from "react";
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
+import { ThemeProvider } from "./context/ThemeContext";
 import { AuthProvider, useAuth } from "./context/AuthContext";
 import { Layout } from "./components/Layout";
 import { LoadingSpinner } from "./components/LoadingSpinner";
@@ -22,7 +23,7 @@ const ProtectedRoute = ({ children }) => {
 
   if (isLoading) {
     return (
-      <div className="min-h-screen bg-[#0B0F17] flex items-center justify-center">
+      <div className="min-h-screen bg-[var(--bg-page)] text-[var(--text-main)] flex items-center justify-center">
         <LoadingSpinner text="Authenticating session..." size="lg" />
       </div>
     );
@@ -40,7 +41,7 @@ const PublicOnlyRoute = ({ children }) => {
 
   if (isLoading) {
     return (
-      <div className="min-h-screen bg-[#0B0F17] flex items-center justify-center">
+      <div className="min-h-screen bg-[var(--bg-page)] text-[var(--text-main)] flex items-center justify-center">
         <LoadingSpinner text="Checking session..." size="lg" />
       </div>
     );
@@ -55,8 +56,9 @@ const PublicOnlyRoute = ({ children }) => {
 
 export default function App() {
   return (
-    <AuthProvider>
-      <BrowserRouter>
+    <ThemeProvider>
+      <AuthProvider>
+        <BrowserRouter>
         <Routes>
           {/* Public Auth Routes */}
           <Route
@@ -103,5 +105,6 @@ export default function App() {
         </Routes>
       </BrowserRouter>
     </AuthProvider>
+  </ThemeProvider>
   );
 }

@@ -1,22 +1,12 @@
 import React, { createContext, useContext, useState, useEffect } from "react";
 import { authApi, profileApi } from "../services/api";
+import { useTheme } from "./ThemeContext";
 
 const AuthContext = createContext(null);
 
 export const AuthProvider = ({ children }) => {
+  const { theme, setTheme, toggleTheme } = useTheme();
   const [user, setUser] = useState(null);
-  const [theme, setTheme] = useState(() => {
-    try {
-      const saved = localStorage.getItem("habit_tracker_theme");
-      if (saved === "light" || saved === "dark") return saved;
-      const savedSettings = localStorage.getItem("habit_tracker_settings");
-      if (savedSettings) {
-        const parsed = JSON.parse(savedSettings);
-        if (parsed.theme === "light" || parsed.theme === "dark") return parsed.theme;
-      }
-    } catch (e) {}
-    return "dark";
-  });
 
   const [settings, setSettings] = useState(() => {
     try {
@@ -35,29 +25,6 @@ export const AuthProvider = ({ children }) => {
   const [token, setToken] = useState(localStorage.getItem("habit_tracker_token") || null);
   const [isLoading, setIsLoading] = useState(true);
 
-  // Apply theme to HTML root, body, and localStorage
-  const applyThemeToDOM = (themeVal) => {
-    const activeTheme = themeVal === "light" ? "light" : "dark";
-    const root = document.documentElement;
-    root.classList.remove("light", "dark");
-    root.classList.add(activeTheme);
-    root.setAttribute("data-theme", activeTheme);
-    if (document.body) {
-      document.body.setAttribute("data-theme", activeTheme);
-    }
-    localStorage.setItem("habit_tracker_theme", activeTheme);
-  };
-
-  useEffect(() => {
-    applyThemeToDOM(theme);
-  }, [theme]);
-
-  const setPreviewTheme = (themeVal) => {
-    const activeTheme = themeVal === "light" ? "light" : "dark";
-    setTheme(activeTheme);
-    applyThemeToDOM(activeTheme);
-  };
-
   // Load current user session on mount
   useEffect(() => {
     const initAuth = async () => {
@@ -69,10 +36,6 @@ export const AuthProvider = ({ children }) => {
         try {
           const parsed = JSON.parse(savedSettings);
           setSettings(parsed);
-          if (parsed.theme) {
-            setTheme(parsed.theme);
-            applyThemeToDOM(parsed.theme);
-          }
         } catch (e) {
           console.warn("Unable to parse cached settings:", e);
         }
@@ -96,11 +59,13 @@ export const AuthProvider = ({ children }) => {
             if (res.data.data.settings) {
               const freshSettings = res.data.data.settings;
               setSettings(freshSettings);
-              if (freshSettings.theme) {
-                setTheme(freshSettings.theme);
-                applyThemeToDOM(freshSettings.theme);
-              }
               localStorage.setItem("habit_tracker_settings", JSON.stringify(freshSettings));
+
+              // If user has not set a local preference, sync from backend
+              const localTheme = localStorage.getItem("habitverse-theme");
+              if (!localTheme && (freshSettings.theme === "light" || freshSettings.theme === "dark")) {
+                setTheme(freshSettings.theme);
+              }
             }
           }
         } catch (err) {
@@ -178,7 +143,6 @@ export const AuthProvider = ({ children }) => {
   const updateUserSettings = async (data) => {
     if (data?.theme) {
       setTheme(data.theme);
-      applyThemeToDOM(data.theme);
     }
     const res = await profileApi.updateSettings(data);
     if (res.data?.success) {
@@ -186,17 +150,11 @@ export const AuthProvider = ({ children }) => {
       setSettings(updated);
       if (updated.theme) {
         setTheme(updated.theme);
-        applyThemeToDOM(updated.theme);
       }
       localStorage.setItem("habit_tracker_settings", JSON.stringify(updated));
       return { success: true, settings: updated };
     }
     return { success: false, message: res.data?.message };
-  };
-
-  const toggleTheme = async () => {
-    const newTheme = theme === "light" ? "dark" : "light";
-    return updateUserSettings({ theme: newTheme });
   };
 
   return (
@@ -205,7 +163,8 @@ export const AuthProvider = ({ children }) => {
         user,
         settings,
         theme,
-        setPreviewTheme,
+        setTheme,
+        setPreviewTheme: setTheme,
         toggleTheme,
         token,
         isAuthenticated: !!token && !!user,

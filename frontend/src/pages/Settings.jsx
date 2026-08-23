@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useCallback } from "react";
 import { Check, Save, AlertCircle, Sparkles, Undo } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
+import { useTheme } from "../context/ThemeContext";
 import { settingsService } from "../services/settingsService";
 import { ThemeSettings } from "../components/Settings/ThemeSettings";
 import { NotificationSettings } from "../components/Settings/NotificationSettings";
@@ -9,7 +10,8 @@ import { SettingsSkeleton } from "../components/Settings/SettingsSkeleton";
 import { SettingsError } from "../components/Settings/SettingsError";
 
 export const Settings = () => {
-  const { settings: globalSettings, updateUserSettings, setPreviewTheme } = useAuth();
+  const { theme, setTheme } = useTheme();
+  const { settings: globalSettings, updateUserSettings } = useAuth();
 
   const [loading, setLoading] = useState(true);
   const [fetchError, setFetchError] = useState(null);
@@ -17,9 +19,8 @@ export const Settings = () => {
   const [savedSuccess, setSavedSuccess] = useState(false);
   const [saveError, setSaveError] = useState("");
 
-  // Persistent vs working copy states
+  // Persistent vs working copy states for localization & notifications
   const [savedSettings, setSavedSettings] = useState({
-    theme: globalSettings?.theme || "dark",
     notification_enabled: globalSettings?.notification_enabled ?? true,
     reminder_enabled: globalSettings?.reminder_enabled ?? true,
     time_format: globalSettings?.time_format || "12h",
@@ -27,7 +28,6 @@ export const Settings = () => {
   });
 
   const [currentSettings, setCurrentSettings] = useState({
-    theme: globalSettings?.theme || "dark",
     notification_enabled: globalSettings?.notification_enabled ?? true,
     reminder_enabled: globalSettings?.reminder_enabled ?? true,
     time_format: globalSettings?.time_format || "12h",
@@ -43,7 +43,6 @@ export const Settings = () => {
       if (res.data?.success) {
         const loaded = res.data.settings || res.data.data;
         const normalized = {
-          theme: loaded.theme || "dark",
           notification_enabled: loaded.in_app_notifications ?? loaded.notification_enabled ?? true,
           reminder_enabled: loaded.daily_habit_reminders ?? loaded.reminder_enabled ?? true,
           time_format: loaded.time_format || "12h",
@@ -56,7 +55,6 @@ export const Settings = () => {
       console.warn("Unable to fetch settings from API, using cached state:", err);
       if (globalSettings) {
         const cached = {
-          theme: globalSettings.theme || "dark",
           notification_enabled: globalSettings.notification_enabled ?? true,
           reminder_enabled: globalSettings.reminder_enabled ?? true,
           time_format: globalSettings.time_format || "12h",
@@ -76,17 +74,8 @@ export const Settings = () => {
     loadSettings();
   }, [loadSettings]);
 
-  // Handle immediate live theme preview
-  const handleThemeChange = (newTheme) => {
-    setCurrentSettings((prev) => ({ ...prev, theme: newTheme }));
-    if (setPreviewTheme) {
-      setPreviewTheme(newTheme);
-    }
-  };
-
-  // Check for unsaved changes
+  // Check for unsaved changes in localization & notifications
   const hasUnsavedChanges =
-    currentSettings.theme !== savedSettings.theme ||
     currentSettings.notification_enabled !== savedSettings.notification_enabled ||
     currentSettings.reminder_enabled !== savedSettings.reminder_enabled ||
     currentSettings.time_format !== savedSettings.time_format ||
@@ -100,7 +89,7 @@ export const Settings = () => {
       setSaveError("");
 
       const payload = {
-        theme: currentSettings.theme,
+        theme: theme,
         notification_enabled: currentSettings.notification_enabled,
         in_app_notifications: currentSettings.notification_enabled,
         reminder_enabled: currentSettings.reminder_enabled,
@@ -128,9 +117,6 @@ export const Settings = () => {
   // Handle Reset to Saved
   const handleReset = () => {
     setCurrentSettings({ ...savedSettings });
-    if (setPreviewTheme) {
-      setPreviewTheme(savedSettings.theme);
-    }
     setSaveError("");
   };
 
@@ -182,10 +168,10 @@ export const Settings = () => {
         </div>
       )}
 
-      {/* 1. Interface Theme Card */}
+      {/* 1. Interface Theme Card (Single Source of Truth from useTheme) */}
       <ThemeSettings
-        theme={currentSettings.theme}
-        onChange={handleThemeChange}
+        theme={theme}
+        onChange={setTheme}
       />
 
       {/* 2. Notifications & Reminders Card */}

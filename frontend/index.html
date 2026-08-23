@@ -11,7 +11,7 @@
     <script>
       (function() {
         try {
-          var savedTheme = localStorage.getItem("habit_tracker_theme");
+          var savedTheme = localStorage.getItem("habitverse-theme") || localStorage.getItem("habit_tracker_theme");
           if (!savedTheme) {
             var savedSettings = localStorage.getItem("habit_tracker_settings");
             if (savedSettings) {
