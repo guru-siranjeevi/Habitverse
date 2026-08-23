@@ -7,17 +7,17 @@ const serverBase = rawApiUrl ? rawApiUrl.replace(/\/+$/, "") : "";
 
 const api = axios.create({
   baseURL: apiBase,
-  headers: {
-    "Content-Type": "application/json",
-  },
 });
 
-// Intercept requests to inject JWT token
+// Intercept requests to inject JWT token and handle multipart
 api.interceptors.request.use(
   (config) => {
     const token = localStorage.getItem("habit_tracker_token");
     if (token) {
       config.headers.Authorization = `Bearer ${token}`;
+    }
+    if (config.data instanceof FormData) {
+      delete config.headers["Content-Type"];
     }
     return config;
   },

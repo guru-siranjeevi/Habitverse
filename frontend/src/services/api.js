@@ -6,9 +6,6 @@ const apiBase = import.meta.env.VITE_API_URL
 
 const api = axios.create({
   baseURL: apiBase,
-  headers: {
-    "Content-Type": "application/json",
-  },
 });
 
 // Intercept requests to inject JWT token
@@ -17,6 +14,9 @@ api.interceptors.request.use(
     const token = localStorage.getItem("habit_tracker_token");
     if (token) {
       config.headers.Authorization = `Bearer ${token}`;
+    }
+    if (config.data instanceof FormData) {
+      delete config.headers["Content-Type"];
     }
     return config;
   },

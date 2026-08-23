@@ -12,8 +12,8 @@ export const ProfileAvatar = ({
   onDelete,
   uploading = false,
 }) => {
-  const [previewUrl, setPreviewUrl] = useState(null);
-  const [selectedFile, setSelectedFile] = useState(null);
+  const [avatarPreview, setAvatarPreview] = useState(null);
+  const [selectedAvatarFile, setSelectedAvatarFile] = useState(null);
   const [errorMsg, setErrorMsg] = useState("");
   const [cacheBust, setCacheBust] = useState(Date.now());
   const fileInputRef = useRef(null);
@@ -21,42 +21,47 @@ export const ProfileAvatar = ({
   // Clean up object URLs when preview changes
   useEffect(() => {
     return () => {
-      if (previewUrl && previewUrl.startsWith("blob:")) {
-        URL.revokeObjectURL(previewUrl);
+      if (avatarPreview && avatarPreview.startsWith("blob:")) {
+        URL.revokeObjectURL(avatarPreview);
       }
     };
-  }, [previewUrl]);
+  }, [avatarPreview]);
 
-  const handleFileChange = (e) => {
+  const handleAvatarChange = (e) => {
     setErrorMsg("");
     const file = e.target.files?.[0];
     if (!file) return;
 
-    // Validate type
-    if (!ALLOWED_TYPES.includes(file.type.toLowerCase())) {
-      setErrorMsg("Please upload JPG, PNG, or WEBP image under 5 MB.");
+    // Validate type (JPG, JPEG, PNG, WEBP)
+    const fileType = (file.type || "").toLowerCase();
+    const fileName = (file.name || "").toLowerCase();
+    const isAllowedExt = /\.(jpe?g|png|webp)$/i.test(fileName);
+    const isAllowedMime = ALLOWED_TYPES.includes(fileType);
+
+    if (!isAllowedMime && !isAllowedExt) {
+      setErrorMsg("Please upload a JPG, PNG, or WEBP image under 5 MB.");
       if (fileInputRef.current) fileInputRef.current.value = "";
       return;
     }
 
     // Validate size (5MB)
     if (file.size > MAX_FILE_SIZE) {
-      setErrorMsg("Please upload JPG, PNG, or WEBP image under 5 MB.");
+      setErrorMsg("Image file size exceeds the 5 MB limit.");
       if (fileInputRef.current) fileInputRef.current.value = "";
       return;
     }
 
     const objectUrl = URL.createObjectURL(file);
-    setSelectedFile(file);
-    setPreviewUrl(objectUrl);
+    setSelectedAvatarFile(file);
+    setAvatarPreview(objectUrl);
   };
 
   const handleCancelPreview = () => {
-    if (previewUrl && previewUrl.startsWith("blob:")) {
-      URL.revokeObjectURL(previewUrl);
+    if (avatarPreview && avatarPreview.startsWith("blob:")) {
+      URL.revokeObjectURL(avatarPreview);
     }
-    setPreviewUrl(null);
-    setSelectedFile(null);
+    setAvatarPreview(null);
+    setSelectedAvatarFile(null);
     setErrorMsg("");
     if (fileInputRef.current) {
       fileInputRef.current.value = "";
@@ -64,11 +69,22 @@ export const ProfileAvatar = ({
   };
 
   const handleSaveAvatar = async () => {
-    if (!selectedFile || !onUpload) return;
+    if (!selectedAvatarFile) {
+      setErrorMsg("No image file selected. Please choose a JPG, PNG, or WEBP image under 5 MB.");
+      return;
+    }
+    if (!onUpload) return;
+
+    // Debug logging verification
+    console.log("SELECTED AVATAR FILE:", selectedAvatarFile);
+    console.log("FILE NAME:", selectedAvatarFile?.name);
+    console.log("FILE TYPE:", selectedAvatarFile?.type);
+    console.log("FILE SIZE:", selectedAvatarFile?.size);
+
     try {
       setErrorMsg("");
       const formData = new FormData();
-      formData.append("avatar", selectedFile);
+      formData.append("avatar", selectedAvatarFile);
       const res = await onUpload(formData);
       if (res?.success) {
         setCacheBust(Date.now());
@@ -100,7 +116,7 @@ export const ProfileAvatar = ({
     }
   };
 
-  const currentDisplaySrc = previewUrl || (avatar ? resolveAvatarUrl(avatar, cacheBust) : null);
+  const currentDisplaySrc = avatarPreview || (avatar ? resolveAvatarUrl(avatar, cacheBust) : null);
   const initials = name ? name.trim().charAt(0).toUpperCase() : "U";
 
   return (
@@ -132,7 +148,7 @@ export const ProfileAvatar = ({
           )}
 
           {/* Preview Tag Banner */}
-          {previewUrl && !uploading && (
+          {avatarPreview && !uploading && (
             <div className="absolute top-1.5 left-1.5 right-1.5 bg-blue-600/90 backdrop-blur-xs text-[9px] font-bold text-white text-center py-0.5 rounded-lg shadow-sm">
               PREVIEW
             </div>
@@ -140,7 +156,7 @@ export const ProfileAvatar = ({
         </div>
 
         {/* Change Photo Camera Overlay Badge */}
-        {!uploading && !previewUrl && (
+        {!uploading && !avatarPreview && (
           <button
             type="button"
             onClick={() => fileInputRef.current?.click()}
@@ -156,13 +172,13 @@ export const ProfileAvatar = ({
       <input
         ref={fileInputRef}
         type="file"
-        accept=".jpg,.jpeg,.png,.webp"
-        onChange={handleFileChange}
+        accept="image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp"
+        onChange={handleAvatarChange}
         className="hidden"
       />
 
       {/* Action Controls when Image is Previewed */}
-      {previewUrl ? (
+      {avatarPreview ? (
         <div className="flex items-center space-x-2 animate-fade-in">
           <button
             type="button"
