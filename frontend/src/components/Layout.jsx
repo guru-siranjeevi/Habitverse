@@ -15,7 +15,7 @@ export const Layout = () => {
   };
 
   return (
-    <div className="min-h-screen bg-[#F8FAFC] dark:bg-[#0B0F17] text-slate-900 dark:text-slate-100 flex flex-col selection:bg-blue-500 selection:text-white transition-colors">
+    <div className="min-h-screen bg-[var(--bg-page)] text-[var(--text-main)] flex flex-col selection:bg-blue-500 selection:text-white transition-colors">
       {/* Sidebar (Fixed on Desktop) */}
       <Sidebar
         mobileOpen={mobileSidebarOpen}

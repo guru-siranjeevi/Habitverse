@@ -9,7 +9,7 @@ import { SettingsSkeleton } from "../components/Settings/SettingsSkeleton";
 import { SettingsError } from "../components/Settings/SettingsError";
 
 export const Settings = () => {
-  const { settings: globalSettings, updateUserSettings } = useAuth();
+  const { settings: globalSettings, updateUserSettings, setPreviewTheme } = useAuth();
 
   const [loading, setLoading] = useState(true);
   const [fetchError, setFetchError] = useState(null);
@@ -34,7 +34,7 @@ export const Settings = () => {
     date_format: globalSettings?.date_format || "YYYY-MM-DD",
   });
 
-  // Fetch real settings from MySQL/backend API
+  // Fetch real settings from MySQL/backend API on mount
   const loadSettings = useCallback(async () => {
     try {
       setLoading(true);
@@ -54,29 +54,35 @@ export const Settings = () => {
       }
     } catch (err) {
       console.warn("Unable to fetch settings from API, using cached state:", err);
-      if (!globalSettings) {
+      if (globalSettings) {
+        const cached = {
+          theme: globalSettings.theme || "dark",
+          notification_enabled: globalSettings.notification_enabled ?? true,
+          reminder_enabled: globalSettings.reminder_enabled ?? true,
+          time_format: globalSettings.time_format || "12h",
+          date_format: globalSettings.date_format || "YYYY-MM-DD",
+        };
+        setSavedSettings(cached);
+        setCurrentSettings(cached);
+      } else {
         setFetchError("Unable to connect to settings service.");
       }
     } finally {
       setLoading(false);
     }
-  }, [globalSettings]);
+  }, []);
 
   useEffect(() => {
     loadSettings();
   }, [loadSettings]);
 
-  // Real-time live theme preview on DOM root
-  useEffect(() => {
-    const root = document.documentElement;
-    if (currentSettings.theme === "light") {
-      root.classList.add("light");
-      root.classList.remove("dark");
-    } else {
-      root.classList.add("dark");
-      root.classList.remove("light");
+  // Handle immediate live theme preview
+  const handleThemeChange = (newTheme) => {
+    setCurrentSettings((prev) => ({ ...prev, theme: newTheme }));
+    if (setPreviewTheme) {
+      setPreviewTheme(newTheme);
     }
-  }, [currentSettings.theme]);
+  };
 
   // Check for unsaved changes
   const hasUnsavedChanges =
@@ -122,6 +128,9 @@ export const Settings = () => {
   // Handle Reset to Saved
   const handleReset = () => {
     setCurrentSettings({ ...savedSettings });
+    if (setPreviewTheme) {
+      setPreviewTheme(savedSettings.theme);
+    }
     setSaveError("");
   };
 
@@ -176,9 +185,7 @@ export const Settings = () => {
       {/* 1. Interface Theme Card */}
       <ThemeSettings
         theme={currentSettings.theme}
-        onChange={(themeVal) =>
-          setCurrentSettings((prev) => ({ ...prev, theme: themeVal }))
-        }
+        onChange={handleThemeChange}
       />
 
       {/* 2. Notifications & Reminders Card */}

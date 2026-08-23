@@ -16,17 +16,12 @@ import { resolveAvatarUrl } from "../services/profileApi";
 import { NotificationPanel } from "./NotificationPanel";
 
 export const Navbar = ({ onOpenHabitModal, onToggleMobileSidebar }) => {
-  const { user, settings, updateUserSettings, logout } = useAuth();
+  const { user, settings, theme, toggleTheme, logout } = useAuth();
   const navigate = useNavigate();
 
   const [notificationsOpen, setNotificationsOpen] = useState(false);
   const [profileMenuOpen, setProfileMenuOpen] = useState(false);
   const [unreadCount, setUnreadCount] = useState(0);
-
-  const toggleTheme = () => {
-    const newTheme = settings?.theme === "light" ? "dark" : "light";
-    updateUserSettings({ theme: newTheme });
-  };
 
   const handleLogout = () => {
     logout();
@@ -70,10 +65,10 @@ export const Navbar = ({ onOpenHabitModal, onToggleMobileSidebar }) => {
           {/* Theme Toggle Button (Light / Dark) */}
           <button
             onClick={toggleTheme}
-            title={settings?.theme === "light" ? "Switch to Dark Mode" : "Switch to Light Mode"}
-            className="p-2 rounded-xl text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800/80 transition-colors border border-slate-200 dark:border-slate-800"
+            title={theme === "light" ? "Switch to Dark Mode" : "Switch to Light Mode"}
+            className="p-2 rounded-xl text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800/80 transition-colors border border-slate-200 dark:border-slate-800 cursor-pointer"
           >
-            {settings?.theme === "light" ? (
+            {theme === "light" ? (
               <Moon className="w-4 h-4 text-slate-700" />
             ) : (
               <Sun className="w-4 h-4 text-amber-400" />
