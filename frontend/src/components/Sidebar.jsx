@@ -22,7 +22,7 @@ const NAV_ITEMS = [
   { name: "Progress", path: "/progress", icon: TrendingUp },
   { name: "Goals", path: "/goals", icon: Target },
   { name: "Achievements", path: "/achievements", icon: Award },
-  { name: "Smart Insights", path: "/insights", icon: Sparkles, badge: "AI" },
+  { name: "Smart Insights", path: "/insights", icon: Sparkles },
   { name: "Profile", path: "/profile", icon: User },
   { name: "Settings", path: "/settings", icon: Settings },
 ];
@@ -56,7 +56,7 @@ export const Sidebar = ({ mobileOpen, onCloseMobile }) => {
             </div>
             <div className="flex items-center">
               <span className="text-base font-extrabold tracking-tight text-slate-900 dark:text-white">
-                HabitTracker
+                HabitVerse
               </span>
               <span className="text-[9px] uppercase font-bold tracking-wider px-1.5 py-0.5 ml-2 rounded bg-blue-50 dark:bg-blue-500/10 text-blue-600 dark:text-blue-400 border border-blue-200 dark:border-blue-500/20">
                 PRO
@@ -107,7 +107,7 @@ export const Sidebar = ({ mobileOpen, onCloseMobile }) => {
         {/* Footer info pill */}
         <div className="p-4 border-t border-slate-200 dark:border-slate-800">
           <div className="rounded-2xl p-3 bg-slate-50 dark:bg-slate-900/50 border border-slate-200 dark:border-slate-800/80 text-center">
-            <p className="text-[11px] font-bold text-slate-800 dark:text-slate-300">Daily Habit Tracker</p>
+            <p className="text-[11px] font-bold text-slate-800 dark:text-slate-300">HabitVerse</p>
             <p className="text-[10px] text-slate-500 dark:text-slate-400 mt-0.5">Continuous consistency</p>
           </div>
         </div>

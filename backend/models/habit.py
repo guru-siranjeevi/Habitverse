@@ -8,6 +8,7 @@ class Habit(db.Model):
     user_id = db.Column(db.Integer, db.ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True)
 
     name = db.Column(db.String(150), nullable=False)
+    title = db.Column(db.String(150), nullable=True)
     description = db.Column(db.Text, nullable=True)
     category = db.Column(db.String(50), default="General", nullable=False)
     frequency = db.Column(db.String(50), default="daily", nullable=False)
@@ -21,6 +22,13 @@ class Habit(db.Model):
 
     created_at = db.Column(db.DateTime, default=datetime.utcnow)
     updated_at = db.Column(db.DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
+
+    def __init__(self, **kwargs):
+        if "name" in kwargs and "title" not in kwargs:
+            kwargs["title"] = kwargs["name"]
+        elif "title" in kwargs and "name" not in kwargs:
+            kwargs["name"] = kwargs["title"]
+        super().__init__(**kwargs)
 
     # Relationships
     records = db.relationship("HabitRecord", backref="habit", cascade="all, delete-orphan", lazy="dynamic")

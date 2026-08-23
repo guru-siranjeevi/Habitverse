@@ -12,6 +12,7 @@ import {
   Sparkles,
 } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
+import { resolveAvatarUrl } from "../services/profileApi";
 import { NotificationPanel } from "./NotificationPanel";
 
 export const Navbar = ({ onOpenHabitModal, onToggleMobileSidebar }) => {
@@ -50,7 +51,7 @@ export const Navbar = ({ onOpenHabitModal, onToggleMobileSidebar }) => {
               <Sparkles className="w-4 h-4" />
             </div>
             <span className="text-sm font-extrabold tracking-tight text-slate-900 dark:text-white">
-              HabitTracker
+              HabitVerse
             </span>
           </Link>
         </div>
@@ -104,11 +105,14 @@ export const Navbar = ({ onOpenHabitModal, onToggleMobileSidebar }) => {
               onClick={() => setProfileMenuOpen(!profileMenuOpen)}
               className="flex items-center space-x-2 p-1.5 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800/60 transition-colors border border-slate-200 dark:border-slate-800"
             >
-              {user?.avatar ? (
+              {user?.avatar_url || user?.avatar ? (
                 <img
-                  src={user.avatar}
-                  alt={user.name}
+                  src={resolveAvatarUrl(user.avatar_url || user.avatar)}
+                  alt={user.name || "User"}
                   className="w-7 h-7 rounded-lg object-cover ring-1 ring-slate-300 dark:ring-slate-700"
+                  onError={(e) => {
+                    e.currentTarget.style.display = "none";
+                  }}
                 />
               ) : (
                 <div className="w-7 h-7 rounded-lg bg-blue-600 text-white text-xs font-bold flex items-center justify-center">

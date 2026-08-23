@@ -31,11 +31,22 @@ export const AuthProvider = ({ children }) => {
   useEffect(() => {
     const initAuth = async () => {
       const savedToken = localStorage.getItem("habit_tracker_token");
+      const savedUser = localStorage.getItem("habit_tracker_user");
+      if (savedUser) {
+        try {
+          setUser(JSON.parse(savedUser));
+        } catch (e) {
+          console.warn("Unable to parse cached user:", e);
+        }
+      }
+
       if (savedToken) {
         try {
           const res = await authApi.getMe();
           if (res.data?.success) {
-            setUser(res.data.data.user);
+            const freshUser = res.data.data.user;
+            setUser(freshUser);
+            localStorage.setItem("habit_tracker_user", JSON.stringify(freshUser));
             if (res.data.data.settings) {
               setSettings(res.data.data.settings);
             }
@@ -91,11 +102,23 @@ export const AuthProvider = ({ children }) => {
   };
 
   const updateProfileData = async (data) => {
+    if (data && (data.id || data.email || data.avatar || data.avatar_url) && !data.current_password) {
+      setUser((prev) => {
+        const merged = { ...prev, ...data };
+        localStorage.setItem("habit_tracker_user", JSON.stringify(merged));
+        return merged;
+      });
+      return { success: true, user: data };
+    }
     const res = await profileApi.updateProfile(data);
     if (res.data?.success) {
-      setUser(res.data.data);
-      localStorage.setItem("habit_tracker_user", JSON.stringify(res.data.data));
-      return { success: true, user: res.data.data };
+      const updated = res.data.data;
+      setUser((prev) => {
+        const merged = { ...prev, ...updated };
+        localStorage.setItem("habit_tracker_user", JSON.stringify(merged));
+        return merged;
+      });
+      return { success: true, user: updated };
     }
     return { success: false, message: res.data?.message };
   };

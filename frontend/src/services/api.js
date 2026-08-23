@@ -118,11 +118,6 @@ export const insightsApi = {
   getInsights: () => api.get("/insights"),
 };
 
-export const profileApi = {
-  getProfile: () => api.get("/profile"),
-  updateProfile: (data) => api.put("/profile", data),
-  getSettings: () => api.get("/settings"),
-  updateSettings: (data) => api.put("/settings", data),
-};
+export { profileApi, resolveAvatarUrl } from "./profileApi";
 
 export default api;

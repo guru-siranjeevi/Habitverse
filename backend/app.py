@@ -1,5 +1,5 @@
 import os
-from flask import Flask, jsonify
+from flask import Flask, jsonify, send_from_directory
 from flask_cors import CORS
 from flask_jwt_extended import JWTManager
 
@@ -16,16 +16,19 @@ def create_app(config_class=Config):
     app = Flask(__name__)
     app.config.from_object(config_class)
 
-    # Ensure instance directory exists
+    # Ensure instance and uploads directories exist
     try:
         os.makedirs(os.path.join(os.path.dirname(__file__), "instance"), exist_ok=True)
+        upload_base_dir = app.config.get("UPLOAD_FOLDER", os.path.join(os.path.dirname(__file__), "uploads"))
+        os.makedirs(os.path.join(upload_base_dir, "avatars"), exist_ok=True)
+        os.makedirs(os.path.join(upload_base_dir, "profile"), exist_ok=True)
     except OSError:
         pass
 
     # Initialize extensions
     db.init_app(app)
     jwt = JWTManager(app)
-    CORS(app, resources={r"/api/*": {"origins": "*"}}, supports_credentials=True)
+    CORS(app, resources={r"/*": {"origins": "*"}}, supports_credentials=True)
 
     # JWT Error handlers for clean JSON responses
     @jwt.unauthorized_loader
@@ -52,7 +55,14 @@ def create_app(config_class=Config):
             "error": "token_expired"
         }), 401
 
-    # Register all 15 module REST API routes
+    # Static file serving for uploaded avatars
+    @app.route("/uploads/<path:filename>", methods=["GET"])
+    @app.route("/api/uploads/<path:filename>", methods=["GET"])
+    def serve_uploaded_file(filename):
+        upload_folder = app.config.get("UPLOAD_FOLDER", os.path.join(os.path.dirname(__file__), "uploads"))
+        return send_from_directory(upload_folder, filename)
+
+    # Register all module REST API routes
     register_routes(app)
 
     @app.route("/api/health", methods=["GET"])
@@ -82,6 +92,54 @@ def create_app(config_class=Config):
 
     with app.app_context():
         db.create_all()
+        # Safely auto-migrate missing columns for existing MySQL/SQLite databases
+        try:
+            from sqlalchemy import inspect, text
+            inspector = inspect(db.engine)
+            tables = inspector.get_table_names()
+            with db.engine.begin() as conn:
+                if "users" in tables:
+                    user_cols = {c["name"] for c in inspector.get_columns("users")}
+                    if "avatar" not in user_cols:
+                        conn.execute(text("ALTER TABLE users ADD COLUMN avatar VARCHAR(500)"))
+                    if "avatar_url" not in user_cols:
+                        conn.execute(text("ALTER TABLE users ADD COLUMN avatar_url VARCHAR(500)"))
+                        if "avatar" in user_cols:
+                            conn.execute(text("UPDATE users SET avatar_url = avatar WHERE avatar_url IS NULL"))
+                    if "bio" not in user_cols:
+                        conn.execute(text("ALTER TABLE users ADD COLUMN bio TEXT"))
+                    if "level" not in user_cols:
+                        conn.execute(text("ALTER TABLE users ADD COLUMN level INTEGER DEFAULT 1"))
+                    if "total_xp" not in user_cols:
+                        conn.execute(text("ALTER TABLE users ADD COLUMN total_xp INTEGER DEFAULT 0"))
+                    if "updated_at" not in user_cols:
+                        conn.execute(text("ALTER TABLE users ADD COLUMN updated_at DATETIME"))
+
+                if "habits" in tables:
+                    habit_cols = {c["name"] for c in inspector.get_columns("habits")}
+                    if "name" not in habit_cols:
+                        conn.execute(text("ALTER TABLE habits ADD COLUMN name VARCHAR(150)"))
+                        if "title" in habit_cols:
+                            conn.execute(text("UPDATE habits SET name = title WHERE name IS NULL"))
+                    if "description" not in habit_cols:
+                        conn.execute(text("ALTER TABLE habits ADD COLUMN description TEXT"))
+                    if "category" not in habit_cols:
+                        conn.execute(text("ALTER TABLE habits ADD COLUMN category VARCHAR(50) DEFAULT 'General'"))
+                    if "target" not in habit_cols:
+                        conn.execute(text("ALTER TABLE habits ADD COLUMN target INTEGER DEFAULT 1"))
+                    if "start_date" not in habit_cols:
+                        conn.execute(text("ALTER TABLE habits ADD COLUMN start_date DATE"))
+                    if "reminder_time" not in habit_cols:
+                        conn.execute(text("ALTER TABLE habits ADD COLUMN reminder_time VARCHAR(10)"))
+                    if "priority" not in habit_cols:
+                        conn.execute(text("ALTER TABLE habits ADD COLUMN priority VARCHAR(20) DEFAULT 'Medium'"))
+                    if "status" not in habit_cols:
+                        conn.execute(text("ALTER TABLE habits ADD COLUMN status VARCHAR(20) DEFAULT 'active'"))
+                    if "updated_at" not in habit_cols:
+                        conn.execute(text("ALTER TABLE habits ADD COLUMN updated_at DATETIME"))
+        except Exception as mig_err:
+            print(f"[DB] Schema migration check notice: {mig_err}")
+
         try:
             try:
                 from .seed import seed_demo_user

@@ -51,7 +51,7 @@ export const Login = () => {
             <Sparkles className="w-7 h-7" />
           </div>
           <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white tracking-tight">
-            Welcome to HabitTracker
+            Welcome to HabitVerse
           </h1>
           <p className="text-sm text-slate-500 dark:text-slate-400 mt-2 font-medium">
             Build discipline, maintain daily streaks, and achieve your goals
