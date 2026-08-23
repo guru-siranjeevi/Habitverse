@@ -21,6 +21,8 @@ import {
   CheckCircle2,
 } from "lucide-react";
 import confetti from "canvas-confetti";
+import { useAuth } from "../context/AuthContext";
+import { formatTime } from "../utils/timeFormatter";
 
 const ICON_MAP = {
   CheckCircle2,
@@ -44,6 +46,7 @@ export const HabitCard = ({
   onStatusChange,
   onDelete,
 }) => {
+  const { settings } = useAuth();
   const [menuOpen, setMenuOpen] = useState(false);
   const [isToggling, setIsToggling] = useState(false);
 
@@ -135,7 +138,7 @@ export const HabitCard = ({
               {habit.reminder_time && (
                 <span className="text-[11px] font-medium text-slate-500 dark:text-slate-400 flex items-center gap-1">
                   <Clock className="w-3 h-3 text-slate-400 dark:text-slate-500" />
-                  {habit.reminder_time}
+                  {formatTime(habit.reminder_time, settings?.time_format)}
                 </span>
               )}
             </div>

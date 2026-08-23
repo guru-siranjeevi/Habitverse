@@ -1,9 +1,13 @@
 from datetime import datetime, date
-from models import db, Notification, Habit, HabitRecord
+from models import db, Notification, Habit, HabitRecord, UserSettings
 
 class NotificationService:
     @staticmethod
     def get_user_notifications(user_id: int) -> list[dict]:
+        settings = UserSettings.query.filter_by(user_id=user_id).first()
+        if settings and not settings.notification_enabled:
+            return []
+
         notifs = (
             Notification.query.filter_by(user_id=user_id)
             .order_by(Notification.created_at.desc())
@@ -14,10 +18,17 @@ class NotificationService:
 
     @staticmethod
     def get_unread_count(user_id: int) -> int:
+        settings = UserSettings.query.filter_by(user_id=user_id).first()
+        if settings and not settings.notification_enabled:
+            return 0
         return Notification.query.filter_by(user_id=user_id, is_read=False).count()
 
     @staticmethod
     def create_reminder_notifications_if_needed(user_id: int):
+        settings = UserSettings.query.filter_by(user_id=user_id).first()
+        if settings and not settings.reminder_enabled:
+            return
+
         today = date.today()
         active_habits = Habit.query.filter_by(user_id=user_id, status="active").all()
         

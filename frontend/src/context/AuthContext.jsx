@@ -32,6 +32,16 @@ export const AuthProvider = ({ children }) => {
     const initAuth = async () => {
       const savedToken = localStorage.getItem("habit_tracker_token");
       const savedUser = localStorage.getItem("habit_tracker_user");
+      const savedSettings = localStorage.getItem("habit_tracker_settings");
+
+      if (savedSettings) {
+        try {
+          setSettings(JSON.parse(savedSettings));
+        } catch (e) {
+          console.warn("Unable to parse cached settings:", e);
+        }
+      }
+
       if (savedUser) {
         try {
           setUser(JSON.parse(savedUser));
@@ -49,6 +59,7 @@ export const AuthProvider = ({ children }) => {
             localStorage.setItem("habit_tracker_user", JSON.stringify(freshUser));
             if (res.data.data.settings) {
               setSettings(res.data.data.settings);
+              localStorage.setItem("habit_tracker_settings", JSON.stringify(res.data.data.settings));
             }
           }
         } catch (err) {
@@ -126,8 +137,10 @@ export const AuthProvider = ({ children }) => {
   const updateUserSettings = async (data) => {
     const res = await profileApi.updateSettings(data);
     if (res.data?.success) {
-      setSettings(res.data.data);
-      return { success: true, settings: res.data.data };
+      const updated = res.data.settings || res.data.data;
+      setSettings(updated);
+      localStorage.setItem("habit_tracker_settings", JSON.stringify(updated));
+      return { success: true, settings: updated };
     }
     return { success: false, message: res.data?.message };
   };

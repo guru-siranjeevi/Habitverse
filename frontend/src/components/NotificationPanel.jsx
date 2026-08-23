@@ -1,8 +1,12 @@
 import React, { useState, useEffect } from "react";
 import { Bell, CheckCheck, Trash2, X, Sparkles, Clock, AlertCircle } from "lucide-react";
 import { notificationsApi } from "../services/api";
+import { useAuth } from "../context/AuthContext";
+import { formatTime } from "../utils/timeFormatter";
+import { formatDate } from "../utils/dateFormatter";
 
 export const NotificationPanel = ({ isOpen, onClose, onCountChange }) => {
+  const { settings } = useAuth();
   const [notifications, setNotifications] = useState([]);
   const [loading, setLoading] = useState(false);
 
@@ -131,7 +135,9 @@ export const NotificationPanel = ({ isOpen, onClose, onCountChange }) => {
                 <div>
                   <p className="text-xs text-slate-800 dark:text-slate-200 font-semibold leading-snug">{notif.message}</p>
                   <span className="text-[10px] text-slate-500 dark:text-slate-400 mt-1 block">
-                    {notif.scheduled_time ? `Scheduled: ${notif.scheduled_time}` : new Date(notif.created_at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}
+                    {notif.scheduled_time
+                      ? `Scheduled: ${formatTime(notif.scheduled_time, settings?.time_format)}`
+                      : `${formatDate(notif.created_at, settings?.date_format)} • ${formatTime(notif.created_at, settings?.time_format)}`}
                   </span>
                 </div>
               </div>

@@ -333,7 +333,13 @@ def get_settings():
         db.session.add(settings)
         db.session.commit()
 
-    return success_response(data=settings.to_dict(), message="Settings retrieved")
+    settings_dict = settings.to_dict()
+    return jsonify({
+        "success": True,
+        "message": "Settings retrieved successfully",
+        "settings": settings_dict,
+        "data": settings_dict
+    }), 200
 
 @profile_bp.route("/settings", methods=["PUT"])
 @jwt_required()
@@ -346,16 +352,47 @@ def update_settings():
         db.session.add(settings)
 
     data = request.get_json() or {}
-    if "theme" in data and data["theme"] in ["dark", "light", "system"]:
-        settings.theme = data["theme"]
-    if "notification_enabled" in data:
+
+    # Validate and update theme
+    if "theme" in data:
+        theme_val = str(data["theme"]).strip().lower()
+        if theme_val not in ["dark", "light", "system"]:
+            return error_response("Invalid theme. Allowed values: 'dark', 'light'", status_code=400)
+        settings.theme = theme_val
+
+    # Validate and update notifications
+    if "in_app_notifications" in data:
+        settings.notification_enabled = bool(data["in_app_notifications"])
+    elif "notification_enabled" in data:
         settings.notification_enabled = bool(data["notification_enabled"])
-    if "reminder_enabled" in data:
+
+    # Validate and update daily habit reminders
+    if "daily_habit_reminders" in data:
+        settings.reminder_enabled = bool(data["daily_habit_reminders"])
+    elif "reminder_enabled" in data:
         settings.reminder_enabled = bool(data["reminder_enabled"])
-    if "time_format" in data and data["time_format"] in ["12h", "24h"]:
-        settings.time_format = data["time_format"]
+
+    # Validate and update time format
+    if "time_format" in data:
+        tf_val = str(data["time_format"]).strip().lower()
+        if tf_val not in ["12h", "24h", "12-hour", "24-hour"]:
+            return error_response("Invalid time format. Allowed values: '12h', '24h', '12-hour', '24-hour'", status_code=400)
+        settings.time_format = "12h" if tf_val in ["12h", "12-hour"] else "24h"
+
+    # Validate and update date format
     if "date_format" in data:
-        settings.date_format = str(data["date_format"]).strip() or settings.date_format
+        df_val = str(data["date_format"]).strip()
+        allowed_date_formats = ["YYYY-MM-DD", "DD-MM-YYYY", "MM-DD-YYYY", "DD/MM/YYYY", "MM/DD/YYYY"]
+        if df_val and df_val not in allowed_date_formats:
+            return error_response(f"Invalid date format. Allowed values: {', '.join(allowed_date_formats)}", status_code=400)
+        if df_val:
+            settings.date_format = df_val
 
     db.session.commit()
-    return success_response(data=settings.to_dict(), message="Settings updated successfully")
+    settings_dict = settings.to_dict()
+    return jsonify({
+        "success": True,
+        "message": "Settings updated successfully",
+        "settings": settings_dict,
+        "data": settings_dict
+    }), 200
