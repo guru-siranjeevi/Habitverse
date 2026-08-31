@@ -28,7 +28,11 @@ def create_app(config_class=Config):
     # Initialize extensions
     db.init_app(app)
     jwt = JWTManager(app)
-    CORS(app, resources={r"/*": {"origins": "*"}}, supports_credentials=True)
+    CORS(
+        app,
+        resources={r"/*": {"origins": app.config["CORS_ORIGINS"]}},
+        supports_credentials=True,
+    )
 
     # JWT Error handlers for clean JSON responses
     @jwt.unauthorized_loader
@@ -145,7 +149,10 @@ def create_app(config_class=Config):
                 from .seed import seed_demo_user
             except ImportError:
                 from seed import seed_demo_user
-            seed_demo_user(force=False)
+            seed_enabled = os.getenv("ENABLE_DEMO_SEED", "").lower() == "true"
+            is_development = os.getenv("FLASK_ENV", "development").lower() != "production"
+            if is_development or seed_enabled:
+                seed_demo_user(force=False)
         except Exception as seed_err:
             print(f"[SEED] Notice during auto-seed: {seed_err}")
 
@@ -156,4 +163,5 @@ app = create_app()
 if __name__ == "__main__":
     port = int(os.getenv("PORT", 5000))
     print(f"[API] Habit Tracker Flask API running on http://127.0.0.1:{port}")
-    app.run(host="0.0.0.0", port=port, debug=True)
+    debug = os.getenv("FLASK_DEBUG", "false").lower() == "true"
+    app.run(host="0.0.0.0", port=port, debug=debug)

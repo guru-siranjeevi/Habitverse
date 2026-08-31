@@ -1,259 +1,132 @@
-# Daily Habit Tracker — Full-Stack Web Application
+# HabitVerse
 
-A full-stack, enterprise-grade **Daily Habit Tracker Web Application** designed for high-performance productivity tracking, streak management, behavioral data intelligence, and personal milestone achievements.
+HabitVerse is a full-stack daily habit tracker with habit planning, progress analytics, streaks, goals, achievements, profile management, notifications, and persistent user settings.
 
-Built with **React.js, Tailwind CSS, Recharts, Lucide Icons, Python Flask REST API, PostgreSQL, and SQLAlchemy ORM**.
+## Features
 
----
+- Registration and JWT authentication
+- Dashboard and habit CRUD
+- Daily tracking, streaks, and records
+- Calendar history
+- Progress and analytics visualizations
+- Goals, achievements, badges, and XP
+- Behavioral insights
+- Profile editing and avatar uploads
+- Settings, theme persistence, localization, and notifications
 
-## 🌟 Key Highlights & 15 Modules
+## Technology Stack
 
-| # | Module Name | Description & Capabilities |
-|---|---|---|
-| **01** | **Registration & Authentication** | JWT-secured user authentication, password hashing (PBKDF2/Werkzeug), email validation, session persistence, protected route guards. |
-| **02** | **Executive Dashboard** | Real-time overview of today's habits, completion score, current/longest streaks, weekly adherence chart, active goals, and recent trophies. |
-| **03** | **Habit Creation** | Create custom habits with categories (Fitness, Learning, Health, etc.), target frequencies, priorities, reminder times, custom color tags, and Lucide icons. |
-| **04** | **Habit Management** | Comprehensive CRUD, status switching (Active, Paused, Archived), search filtering, category filtering, grid/list view toggling, and delete confirmations. |
-| **05** | **Daily Habit Tracking** | 1-click check-off toggling, daily check-in logs, timestamp recording, instant celebration confetti, and automatic streak & progress recalculation. |
-| **06** | **Streak Engine** | Automated calculation of consecutive daily streaks, longest historical streak, and 7-day/30-day streak metrics. |
-| **07** | **Calendar History Module** | Interactive visual monthly calendar matrix with completion heat levels and a day-by-day habit inspection drawer. |
-| **08** | **Statistics & Analytics** | Interactive Recharts visualizations: 30-day Area trend, Habit Comparison horizontal bars, and Category Donut charts. |
-| **09** | **Progress Visualizer** | Circular SVG progress rings, daily habit efficiency gauges, and goal fulfillment indicators. |
-| **10** | **Reminders & Notifications** | Automated daily habit reminder alerts, in-app notification dropdown, mark-all-read, and custom alerts. |
-| **11** | **Achievements & Badges** | Gamified reward trophy cabinet with automated unlock triggers (First Habit, 3/7/14/30-Day Streaks, 100 Completions, Perfect Week, Goal Crusher). |
-| **12** | **Goals Module** | Track short-term and long-term targets with start/end deadlines, progress steppers (+1, -1), and automatic milestone completion. |
-| **13** | **Behavioral Insights Engine** | Rule-based data analysis engine delivering personalized recommendations on weekday vs weekend consistency, peak streaks, and revived habits. |
-| **14** | **Profile & Preferences** | User profile customization (name, email, avatar, password) and preferences (OLED Dark / Daylight Light themes, 12h/24h time, date formats). |
-| **15** | **Database Persistence Layer** | Relational PostgreSQL schema with SQLAlchemy ORM, foreign keys, cascade deletes, composite unique constraints, and sample demo seeders. |
+- Frontend: React 18, Vite 5, JavaScript, Tailwind CSS, Recharts, Lucide React
+- Backend: Python 3.10+, Flask 3.0.3, Flask-SQLAlchemy 3.1.1
+- API: Flask REST API with JWT authentication and Flask-CORS
+- Database: MySQL 8+ through PyMySQL
 
----
+## Prerequisites
 
-## 🛠️ Technology Stack
+Install these before setup:
 
-### Frontend
-- **React.js 18** (Vite build toolchain)
-- **Tailwind CSS** (Modern design system, OLED dark & light themes)
-- **React Router v6** (Protected and public route switching)
-- **Axios** (REST API client with JWT interceptors)
-- **Recharts** (Interactive Area, Bar, and Donut charts)
-- **Lucide React** (Modern clean icons)
-- **Canvas-Confetti** (Gamified celebratory effects)
+- Git
+- Node.js 18 or newer and npm
+- Python 3.10 or newer
+- MySQL 8 or newer
 
-### Backend
-- **Python 3.10+ / 3.14**
-- **Flask** (Modular Blueprint-based REST API)
-- **Flask-SQLAlchemy** (Relational ORM)
-- **Flask-JWT-Extended** (JWT token generation, authorization, and expiry handling)
-- **Flask-CORS** (Cross-Origin Resource Sharing)
-- **psycopg / psycopg2-binary** (PostgreSQL driver)
-- **python-dotenv** (Environment variable management)
+## Installation
 
-### Database
-- **PostgreSQL** (Production & Local relational database)
-- **SQLite** (Zero-config local fallback for instant offline demos)
+Clone the repository and enter its directory:
 
----
-
-## 🏛️ System Architecture
-
-```text
-┌─────────────────────────────────────────────────────────────┐
-│                    REACT FRONTEND (Vite)                    │
-│   Tailwind CSS · Recharts · Lucide Icons · React Router     │
-└──────────────────────────────┬──────────────────────────────┘
-                               │
-                        REST APIs (JSON)
-                    JWT Bearer Authorization
-                               │
-                               ▼
-┌─────────────────────────────────────────────────────────────┐
-│                     FLASK BACKEND API                       │
-│  ├── Blueprints: Auth, Habits, Tracking, Dashboard, ...     │
-│  ├── Services: StreakService, AnalyticsService, Insights    │
-│  └── Utilities: Validators, Helpers, Decorators             │
-└──────────────────────────────┬──────────────────────────────┘
-                               │
-                         SQLAlchemy ORM
-                               │
-                               ▼
-┌─────────────────────────────────────────────────────────────┐
-│                 POSTGRESQL / SQLITE DATABASE                │
-│  Users · Habits · HabitRecords · Goals · Achievements ...   │
-└─────────────────────────────────────────────────────────────┘
+```powershell
+git clone <repository-url>
+cd habit-tracker
 ```
 
----
+Run `SETUP_HABITVERSE.bat` from the project root. It creates `backend\\.venv`, installs the locked Python and npm dependencies, and creates local environment files from the safe examples without overwriting an existing `.env`.
 
-## 🗄️ Database Entity-Relationship (ER) Schema
+To set up manually:
 
-```text
-USERS (id, name, email, password_hash, avatar, created_at, updated_at)
-  │
-  ├──< HABITS (id, user_id, name, description, category, frequency, target,
-  │            start_date, reminder_time, priority, status, color, icon)
-  │      │
-  │      └──< HABIT_RECORDS (id, habit_id, completed_date, completed, completed_at)
-  │            [UNIQUE (habit_id, completed_date)]
-  │
-  ├──< GOALS (id, user_id, title, description, target, progress, unit, category,
-  │           start_date, end_date, status)
-  │
-  ├──< ACHIEVEMENTS (id, user_id, title, description, badge, icon, category, earned_at)
-  │     [UNIQUE (user_id, badge)]
-  │
-  ├──< NOTIFICATIONS (id, user_id, habit_id, message, scheduled_time, is_read, type)
-  │
-  └─── USER_SETTINGS (id, user_id, theme, notification_enabled, reminder_enabled,
-                      time_format, date_format)
-```
-
----
-
-## 🚀 Quick Start & Installation
-
-### 1. Prerequisites
-- **Python 3.10+**
-- **Node.js 18+ and npm**
-- **PostgreSQL** (Optional — SQLite is preconfigured for 1-click offline demo runs)
-
----
-
-### 2. Backend Setup
-
-```bash
-# Navigate to backend folder
+```powershell
 cd backend
+python -m venv .venv
+.venv\\Scripts\\activate
+python -m pip install -r requirements.txt
 
-# (Optional) Create and activate virtual environment
-python -m venv venv
-# On Windows:
-.\venv\Scripts\activate
-# On Linux/macOS:
-source venv/bin/activate
-
-# Install dependencies
-pip install -r requirements.txt
-
-# Run the database seeder to populate rich demo habits, 28-day history, and badges:
-python seed.py
-
-# Start the Flask API server:
-python app.py
-```
-> The API server will start at `http://127.0.0.1:5000`
-
----
-
-### 3. Frontend Setup
-
-```bash
-# Open a new terminal in frontend folder
-cd frontend
-
-# Install node dependencies
+cd ..\\frontend
 npm install
+```
 
-# Start Vite development server
+## Database Setup
+
+1. Start MySQL and open MySQL Workbench or the MySQL command line.
+2. Run the complete [database/schema.sql](database/schema.sql) script. It creates the `habitverse` database and all tables with `IF NOT EXISTS`; it does not delete existing databases or insert personal data.
+3. Copy `backend\\.env.example` to `backend\\.env` if setup did not create it.
+4. Set `MYSQL_HOST`, `MYSQL_PORT`, `MYSQL_DATABASE`, `MYSQL_USER`, and `MYSQL_PASSWORD` to the local MySQL account values. Set local `SECRET_KEY` and `JWT_SECRET_KEY` values too.
+
+The backend also supports the existing `DATABASE_URL` architecture when it uses a MySQL URL such as `mysql://user:password@localhost:3306/habitverse`. If `DATABASE_URL` is set, it takes precedence over the `MYSQL_*` settings. The backend requires MySQL configuration and does not fall back to SQLite.
+
+## Environment Variables
+
+Backend variables belong in `backend\\.env`; frontend variables belong in `frontend\\.env`.
+
+```text
+MYSQL_HOST=localhost
+MYSQL_PORT=3306
+MYSQL_DATABASE=habitverse
+MYSQL_USER=your_mysql_username
+MYSQL_PASSWORD=your_mysql_password
+SECRET_KEY=replace-with-a-local-secret
+JWT_SECRET_KEY=replace-with-a-different-local-secret
+CORS_ORIGINS=http://localhost:5173,http://127.0.0.1:5173
+```
+
+The frontend API default is `http://localhost:5000/api`. To override it, set `VITE_API_URL` in `frontend\\.env`. Never commit `backend\\.env`, `frontend\\.env`, passwords, or secret values.
+
+## Running the Project
+
+The easiest Windows option is:
+
+```text
+START_HABITVERSE.bat
+```
+
+It opens separate backend and frontend terminals and keeps them open. The URLs are:
+
+- Frontend: http://localhost:5173
+- Backend: http://localhost:5000
+- Health check: http://localhost:5000/api/health
+
+Manual startup uses two terminals:
+
+```powershell
+cd backend
+.venv\\Scripts\\python.exe app.py
+```
+
+```powershell
+cd frontend
 npm run dev
 ```
-> The frontend application will start at `http://localhost:5173`
 
----
+The health endpoint should return HTTP 200 with a healthy status.
 
-## 🔑 Demo Account Credentials
+## Troubleshooting
 
-Use the preloaded demo account to immediately inspect all charts, calendar entries, active streaks, and trophies:
+- `npm install` errors: use Node.js 18 or newer, remove only an incomplete `frontend\\node_modules` directory, and run `npm install` again from `frontend`.
+- Python dependency errors: activate `backend\\.venv` and run `python -m pip install -r requirements.txt`.
+- MySQL connection errors: confirm MySQL is running, verify the credentials in `backend\\.env`, and check that port 3306 is available.
+- Database not found: run `database\\schema.sql` and confirm `MYSQL_DATABASE=habitverse`.
+- Missing `.env`: copy the relevant `.env.example` file; do not copy secrets from another computer.
+- Port 5173 in use: stop the other Vite process or change the Vite port and update `CORS_ORIGINS`.
+- Port 5000 in use: stop the other Flask process or set `PORT` to another port and update `VITE_API_URL` and `CORS_ORIGINS`.
+- CORS errors: make sure the browser URL is listed in `CORS_ORIGINS` and restart Flask after changing `.env`.
+- Backend not running: start `backend\\app.py` first and check `http://localhost:5000/api/health`.
 
-- **Email:** `demo@habittracker.io`
-- **Password:** `password123`
+## Verification
 
-*(You can also click the **"Fill Demo"** button on the login screen for instant autofill!)*
+```powershell
+cd frontend
+npm run build
 
----
-
-## 📡 REST API Documentation
-
-### 1. Authentication
-- `POST /api/auth/register` — Create a new user account & get JWT token.
-- `POST /api/auth/login` — Authenticate user & receive JWT token.
-- `POST /api/auth/logout` — End user session.
-- `GET  /api/auth/me` — Get current logged-in user profile & settings.
-
-### 2. Dashboard
-- `GET /api/dashboard` — Consolidated dashboard payload with today's habits, completion score, streaks, weekly progress chart, active goals, and latest trophies.
-
-### 3. Habits & Management
-- `GET    /api/habits` — List user's habits (supports `?status=active`, `?category=Fitness`, `?search=workout`).
-- `POST   /api/habits` — Create a new habit.
-- `GET    /api/habits/:id` — Retrieve habit details with 30-day log history.
-- `PUT    /api/habits/:id` — Update habit title, color, category, priority, reminder time.
-- `DELETE /api/habits/:id` — Delete habit and cascade delete related records.
-- `PATCH  /api/habits/:id/status` — Toggle status (`active`, `paused`, `archived`).
-
-### 4. Daily Tracking
-- `POST /api/tracking` — Toggle or record habit check-in for a specific date (`{ habit_id, date, completed }`).
-- `GET  /api/tracking/today` — List active habits with today's completion status.
-- `GET  /api/tracking/history` — Query historical check-in logs by date range or habit ID.
-
-### 5. Streaks
-- `GET /api/streaks` — User-wide streak metrics and active habit streaks.
-- `GET /api/streaks/:habit_id` — Streak breakdown for a single habit.
-
-### 6. Calendar
-- `GET /api/calendar` — Current month habit completion matrix.
-- `GET /api/calendar/:year/:month` — Day-by-day habit completion matrix for the requested month.
-
-### 7. Analytics
-- `GET /api/analytics/weekly` — 7-day daily completion trend and week-over-week growth rate.
-- `GET /api/analytics/monthly` — 30-day adherence trend data.
-- `GET /api/analytics/habits` — Habit comparison stats, most/least consistent habits, and category distribution.
-
-### 8. Progress
-- `GET /api/progress` — Daily completion gauge, habit efficiency meters, and goal percentages.
-- `GET /api/progress/:habit_id` — Individual habit 7-day and 30-day success rates.
-
-### 9. Goals
-- `GET    /api/goals` — List user goals (`?status=in_progress` or `completed`).
-- `POST   /api/goals` — Create new short-term or long-term goal.
-- `PUT    /api/goals/:id` — Update goal target, deadlines, or description.
-- `PATCH  /api/goals/:id/progress` — Increment or update progress (`{ delta: 1 }` or `{ value: 25 }`).
-- `DELETE /api/goals/:id` — Delete goal.
-
-### 10. Achievements
-- `GET /api/achievements` — List all badges with unlocked state, descriptions, and earned timestamps.
-- `GET /api/achievements/user` — List user's earned badges.
-
-### 11. Smart Insights
-- `GET /api/insights` — Dynamic rule-based behavioral insights and AI coach recommendations.
-
-### 12. Notifications & Preferences
-- `GET    /api/notifications` — List notification reminders & unread counts.
-- `PUT    /api/notifications/:id/read` — Mark notification as read.
-- `PUT    /api/notifications/read-all` — Mark all notifications as read.
-- `DELETE /api/notifications/:id` — Delete notification.
-- `GET    /api/profile` / `PUT /api/profile` — Get or update user profile info.
-- `GET    /api/settings` / `PUT /api/settings` — Get or update user preferences (Theme, Formats, Reminders).
-
----
-
-## 🧪 Testing
-
-### Automated Backend Tests
-Run the comprehensive test suite verifying authentication, habit CRUD, streak calculation, goals, and analytics:
-
-```bash
-cd backend
+cd ..\\backend
 python -m unittest discover tests
 ```
 
----
-
-## 👨‍💻 Student / Interview Demonstration Guide
-
-When presenting this project in a viva, college presentation, or technical interview:
-1. **Explain the 3-Tier Clean Architecture**: React Frontend -> REST API JSON -> Flask Controller/Service Layer -> SQLAlchemy ORM -> PostgreSQL.
-2. **Demonstrate 1-Click Habit Check-In**: Mark a habit done on the Dashboard — point out how confetti triggers, the circular progress gauge updates, the streak increments, and newly achieved milestones unlock.
-3. **Showcase Visual Calendar History**: Navigate through past months in the Calendar tab to demonstrate persistent daily logs and day-by-day habit breakdowns.
-4. **Highlight Recharts Analytics**: Walk through the 30-day adherence area chart, the habit comparison horizontal bar chart, and category donut distribution.
-5. **Show Behavioral Insights**: Explain how rule-based algorithms detect weekday vs weekend trends and surface actionable tips to the user.
-6. **Toggle Dark / Light Themes**: Switch themes in Settings or the Navbar to show responsive Tailwind design system tokens.
+The repository includes automated backend tests. Full MySQL behavior, login, avatar uploads, theme persistence, and every interactive module require a configured MySQL instance and browser session on the new computer.

@@ -17,6 +17,16 @@ MAX_FILE_SIZE = 5 * 1024 * 1024  # 5 MB
 def allowed_file(filename):
     return "." in filename and filename.rsplit(".", 1)[1].lower() in ALLOWED_EXTENSIONS
 
+def valid_image_content(file):
+    """Confirm the uploaded bytes match one of the supported image formats."""
+    header = file.stream.read(12)
+    file.stream.seek(0)
+    return (
+        header.startswith(b"\xff\xd8\xff")
+        or header.startswith(b"\x89PNG\r\n\x1a\n")
+        or (header[:4] == b"RIFF" and header[8:12] == b"WEBP")
+    )
+
 @profile_bp.route("/profile", methods=["GET"])
 @jwt_required()
 def get_profile():
@@ -124,6 +134,8 @@ def upload_avatar():
     file.seek(0)
     if file_length > MAX_FILE_SIZE:
         return error_response("Image file size exceeds the 5 MB limit.", status_code=400)
+    if not valid_image_content(file):
+        return error_response("The uploaded file is not a valid JPG, PNG, or WEBP image.", status_code=400)
 
     # Generate secure unique filename with timestamp & uuid to prevent collisions & caching issues
     import time

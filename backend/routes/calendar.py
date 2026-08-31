@@ -3,7 +3,7 @@ from datetime import date
 from flask import Blueprint, request
 from flask_jwt_extended import jwt_required, get_jwt_identity
 from models import Habit, HabitRecord
-from utils.helpers import success_response
+from utils.helpers import success_response, error_response
 
 calendar_bp = Blueprint("calendar", __name__, url_prefix="/api/calendar")
 
@@ -18,6 +18,8 @@ def get_calendar_matrix(year=None, month=None):
         year = today.year
     if month is None:
         month = today.month
+    if month < 1 or month > 12:
+        return error_response("Month must be between 1 and 12", status_code=400)
 
     _, num_days = pycalendar.monthrange(year, month)
     month_start = date(year, month, 1)

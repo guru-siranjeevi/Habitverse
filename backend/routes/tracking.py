@@ -112,6 +112,11 @@ def get_tracking_history():
     habit_id = request.args.get("habit_id")
     start_date = validate_date(request.args.get("start_date"))
     end_date = validate_date(request.args.get("end_date"))
+    if habit_id:
+        try:
+            habit_id = int(habit_id)
+        except (TypeError, ValueError):
+            return error_response("habit_id must be a valid integer", status_code=400)
 
     habits = Habit.query.filter_by(user_id=user_id).all()
     habit_ids = [h.id for h in habits]
@@ -122,7 +127,7 @@ def get_tracking_history():
     query = HabitRecord.query.filter(HabitRecord.habit_id.in_(habit_ids))
 
     if habit_id:
-        query = query.filter_by(habit_id=int(habit_id))
+        query = query.filter_by(habit_id=habit_id)
     if start_date:
         query = query.filter(HabitRecord.completed_date >= start_date)
     if end_date:
